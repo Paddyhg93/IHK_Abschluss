@@ -8,3 +8,8 @@ Repo angelegt auf eigenen Rechner geclont und Ordnerstruktur angelegt.
 Ubunto-VM erstellt mit Hostename server01. Vorgegebenen Pakete installiert.
 Es wurde sich für die Netzwerkbrücke entschiede da dies näher an der Realität steht als die NAt Version.
 Virtualbox heruntergeladen.
+
+
+25.11.2026
+Fetsgestellt, dass Aufgabenstellung nicht richtig durchgeführt wurde.
+Ubunto Server gelöscht und mit Virtualbox die VM erstellt.
