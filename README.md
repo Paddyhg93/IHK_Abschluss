@@ -15,3 +15,6 @@ Fetsgestellt, dass Aufgabenstellung nicht richtig durchgeführt wurde.
 Ubunto Server gelöscht und mit Virtualbox die VM erstellt.
 
 Setup-users Skript ertsellt.
+
+30.11.2026
+
