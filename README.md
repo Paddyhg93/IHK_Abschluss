@@ -18,3 +18,4 @@ Setup-users Skript ertsellt.
 
 30.11.2026
 
+SSh Schlüssel eingerichtet und getestet.
