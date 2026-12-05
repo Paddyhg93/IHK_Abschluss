@@ -26,3 +26,4 @@ Benutzer und Gruppenrechte
 
 Benutzer/Gruppen auf VM angelegt 
 skript setup_folders erstellt und getestet
+Adminfälle 1-3 abgearbeitet
