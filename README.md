@@ -19,3 +19,10 @@ Setup-users Skript ertsellt.
 30.11.2026
 
 SSh Schlüssel eingerichtet und getestet.
+
+05.12.26
+
+Benutzer und Gruppenrechte 
+
+Benutzer/Gruppen auf VM angelegt 
+skript setup_folders erstellt und getestet
