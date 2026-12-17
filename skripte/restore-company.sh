@@ -6,12 +6,12 @@
 #   Es holt eine einzelne Datei oder einen Ordner aus einem Backup zurück
 #   (Admin-Fall 7: "Eine wichtige Datei wurde gelöscht").
 #
-# Aufruf:
-#   sudo restore-company.sh
+## Aufruf:
+#   sudo /opt/company/scripts/restore-company.sh
 #       → zeigt eine kurze Hilfe und alle vorhandenen Backups
-#   sudo restore-company.sh /company/sales/angebot.txt
+#   sudo /opt/company/scripts/restore-company.sh /company/sales/angebot.txt
 #       → stellt die Datei aus dem NEUESTEN Backup wieder her
-#   sudo restore-company.sh /company/sales/angebot.txt /backup/company/company_2026-12-11_17-00-00.tar.gz
+#   sudo /opt/company/scripts/restore-company.sh /company/sales/angebot.txt /backup/company/company_2026-12-11_17-00-00.tar.gz
 #       → stellt die Datei aus einem BESTIMMTEN Backup wieder her
 #
 # Sicherheit (Transferfrage: Warum darf ein Restore nicht unüberlegt laufen?):
