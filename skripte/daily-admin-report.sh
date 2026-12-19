@@ -11,9 +11,6 @@
 #     - Logs            (log-report.sh, letzter Tag)
 #     - Backupstatus    (wird hier direkt geprüft)
 #
-#   Ganz oben steht eine kurze Zusammenfassung mit OK / WARNUNG je Bereich.
-#   Darunter folgen die Details – für den Fall, dass jemand nachsehen muss.
-#
 # Zwei Betriebsarten:
 #   MENÜ (von Hand im Terminal):
 #     sudo /opt/company/scripts/daily-admin-report.sh

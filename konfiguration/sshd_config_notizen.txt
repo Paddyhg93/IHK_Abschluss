@@ -1,0 +1,172 @@
+=========================================================================
+ SSH-KONFIGURATION – NOTIZEN
+ Server: server01 (Farben Müller GmbH)          Stand: 19.12.2026
+==========================================================================
+ 
+Markierung [PRÜFEN] = Wert noch auf dem Server kontrollieren und eintragen
+(Befehl: sudo sshd -T, siehe Abschnitt 3).
+ 
+ 
+--------------------------------------------------------------------------
+1. ÜBERBLICK
+--------------------------------------------------------------------------
+SSH-Software:        OpenSSH 10.2p1 (Ubuntu 26.04.1 LTS)
+Dienst:              ssh.service
+Start:               über ssh.socket ("Socket-Aktivierung"): systemd lauscht
+                     auf Port 22 und startet den SSH-Dienst bei Bedarf.
+                     Darum zeigt "systemctl status ssh" "TriggeredBy: ssh.socket".
+Port im Server:      22
+Zugriff vom PC:      VirtualBox-NAT mit Portweiterleitung
+                     127.0.0.1:2222 (PC)  →  Port 22 (server01)
+Aufruf vom PC:       ssh server01
+                     (Kurzform aus C:\Users\<Name>\.ssh\config:
+                      HostName 127.0.0.1, Port 2222, User pkeutner)
+Firewall:            UFW aktiv – Regel "OpenSSH" (22/tcp) ALLOW IN,
+                     alles andere eingehend gesperrt (deny incoming)
+ 
+ 
+--------------------------------------------------------------------------
+2. WICHTIGE DATEIEN
+--------------------------------------------------------------------------
+/etc/ssh/sshd_config           Hauptkonfiguration des SSH-Servers
+/etc/ssh/sshd_config.d/*.conf  Zusatzdateien – werden am ANFANG der
+                               Hauptdatei eingelesen (Zeile "Include")
+/etc/ssh/ssh_host_*_key        Schlüssel des Servers (Fingerabdruck beim
+                               ersten Verbinden)
+~/.ssh/authorized_keys         öffentliche Schlüssel, die sich als dieser
+                               Benutzer anmelden dürfen (auf dem Server)
+C:\Users\<Name>\.ssh\id_ed25519      privater Schlüssel (nur auf dem PC!)
+C:\Users\<Name>\.ssh\id_ed25519.pub  öffentlicher Schlüssel
+C:\Users\<Name>\.ssh\known_hosts     bekannte Server-Fingerabdrücke (PC)
+ 
+WICHTIG – Reihenfolge der Einstellungen:
+  Bei sshd gilt der ERSTE gefundene Wert einer Einstellung.
+  Die Dateien in sshd_config.d werden alphabetisch gelesen, und zwar VOR
+  dem Rest der Hauptdatei.
+  → Eigene Einstellungen in eine Datei mit KLEINER Nummer legen,
+    z. B. 10-firma.conf. Sie wird vor 50-cloud-init.conf gelesen und gilt.
+  → Eine Datei 99-....conf würde von früheren Dateien überstimmt!
+ 
+ 
+--------------------------------------------------------------------------
+3. NÜTZLICHE BEFEHLE
+--------------------------------------------------------------------------
+Tatsächlich gültige Einstellungen anzeigen (alle Dateien zusammen):
+  sudo sshd -T | grep -Ei '^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|maxauthtries|x11forwarding)'
+ 
+Konfiguration auf Fehler prüfen (VOR jedem Neustart!):
+  sudo sshd -t                → keine Ausgabe = alles in Ordnung
+ 
+Zusatzdateien anzeigen:
+  ls -l /etc/ssh/sshd_config.d/
+  sudo cat /etc/ssh/sshd_config.d/*.conf
+ 
+Dienst prüfen / neu starten / stoppen:
+  systemctl status ssh ssh.socket --no-pager
+  sudo systemctl restart ssh
+  sudo systemctl stop ssh.socket ssh.service     BEIDE stoppen – sonst startet
+  sudo systemctl start ssh.socket ssh.service    ssh.socket den Dienst neu
+ 
+Lauscht Port 22?
+  sudo ss -tlnp | grep :22
+ 
+Anmeldungen im Log:
+  sudo journalctl -u ssh | grep Accepted      erfolgreiche Logins
+  sudo journalctl -u ssh | grep Failed        fehlgeschlagene Logins
+  sudo /opt/company/scripts/ssh-audit.sh      Auswertung mit Bewertung
+ 
+ 
+--------------------------------------------------------------------------
+4. AKTUELLE EINSTELLUNGEN (IST-ZUSTAND)
+--------------------------------------------------------------------------
+Ermittelt mit: sudo sshd -T  und  ssh-audit.sh (18.12.2026)
+ 
+Einstellung                  Wert                 Bewertung
+---------------------------  -------------------  -------------------------
+Port                         22                   Standard, intern ok
+PubkeyAuthentication         yes                  Schlüssel-Login aktiv
+PermitRootLogin              prohibit-password    root nur mit Schlüssel;
+                                                  Ubuntu-Standard, akzeptabel
+PasswordAuthentication       yes                  Passwort-Login noch möglich
+                                                  → Empfehlung: abschalten
+KbdInteractiveAuthentication ___  [PRÜFEN]
+MaxAuthTries                 ___  [PRÜFEN]        Standard: 6
+X11Forwarding                ___  [PRÜFEN]        wird nicht gebraucht
+ 
+Vorhandene Zusatzdateien in /etc/ssh/sshd_config.d/:   [PRÜFEN]
+  ______________________________________________
+ 
+ 
+--------------------------------------------------------------------------
+5. SCHLÜSSEL-LOGIN (eingerichtet am 30.11.2026)
+--------------------------------------------------------------------------
+Verfahren:       Ed25519
+Erzeugt auf:     Admin-PC (PowerShell: ssh-keygen -t ed25519)
+Passphrase:      ja – schützt den privaten Schlüssel bei Diebstahl
+Hinterlegt bei:  pkeutner → /home/pkeutner/.ssh/authorized_keys
+                 admin    → Benutzer noch nicht angelegt (optional, Name war
+                             bei der Installation reserviert)
+Rechte:          ~/.ssh = 700, authorized_keys = 600
+                 (sonst lehnt sshd den Schlüssel ab)
+Nachweis:        ssh -o PasswordAuthentication=no -p 2222 pkeutner@127.0.0.1
+                 → Login erfolgreich, nur Passphrase-Abfrage
+Log:             "Accepted publickey for pkeutner from 10.0.2.2"
+ 
+Zusätzlich (Gegenrichtung): Deploy Key für GitHub
+  Datei:   /home/pkeutner/.ssh/github_deploy  (auf dem Server)
+  Zweck:   git pull des Projekt-Repos, NUR Lesezugriff auf ein Repository
+  Eintrag: ~/.ssh/config → Host github.com / IdentityFile ~/.ssh/github_deploy
+ 
+ 
+--------------------------------------------------------------------------
+6. ÄNDERUNGSPROTOKOLL
+--------------------------------------------------------------------------
+26.11.2026  openssh-server installiert, Dienst aktiviert
+            (sudo apt install openssh-server -y
+             sudo systemctl enable --now ssh)
+30.11.2026  Netzwerk auf NAT umgestellt, Portweiterleitung 2222 → 22
+30.11.2026  SSH-Schlüssel (Ed25519, mit Passphrase) für pkeutner eingerichtet
+05.12.2026  Deploy Key für GitHub (nur lesen) auf dem Server eingerichtet
+18.12.2026  UFW aktiviert (sudo ufw allow OpenSSH, sudo ufw enable)
+18.12.2026  Ausfalltest: ssh.socket + ssh.service gestoppt und wieder
+            gestartet (Fehlerfall 2 / Admin-Fall 5)
+18.12.2026  ssh-audit.sh: Root-Login prohibit-password, Passwort-Login yes
+__.__.2026  Härtung nach Abschnitt 7 umgesetzt   [optional]
+ 
+ 
+--------------------------------------------------------------------------
+7. GEPLANTE HÄRTUNG (empfohlen)
+--------------------------------------------------------------------------
+Ziel: Anmeldung nur noch mit Schlüssel, kein Root-Login.
+ 
+VORAUSSETZUNG: Jeder Admin-Benutzer (pkeutner UND admin) kann sich
+bereits per Schlüssel anmelden – sonst sperrt man sich aus!
+ 
+Schritt 1 – eigene Datei anlegen (kleine Nummer, damit sie gilt):
+  sudo nano /etc/ssh/sshd_config.d/10-firma.conf
+ 
+  Inhalt:
+    PermitRootLogin no
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    MaxAuthTries 3
+    X11Forwarding no
+ 
+Schritt 2 – Syntax prüfen:
+  sudo sshd -t
+ 
+Schritt 3 – bestehende SSH-Sitzung OFFEN LASSEN und Dienst neu starten:
+  sudo systemctl restart ssh
+ 
+Schritt 4 – in einem ZWEITEN Terminal neu anmelden:
+  ssh server01                                   → muss klappen
+  ssh -o PubkeyAuthentication=no server01        → muss abgelehnt werden
+                                                   ("Permission denied")
+ 
+Schritt 5 – Nachweis:
+  sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication)'
+  sudo /opt/company/scripts/ssh-audit.sh
+ 
+Notfall: Wer sich ausgesperrt hat, meldet sich in der VirtualBox-Konsole
+an, löscht/korrigiert 10-firma.conf und startet ssh neu.
+ 

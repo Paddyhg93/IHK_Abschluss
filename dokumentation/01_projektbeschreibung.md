@@ -67,6 +67,7 @@ Nicht im Projekt enthalten:
 Einrichtung von Client-Rechnern der Mitarbeitenden
 Netzwerkfreigaben (z. B. Samba) und E-Mail-Dienste
 Betrieb als echtes Produktivsystem: Der Server ist eine Testumgebung in VirtualBox
+
 7. Ergebnisse des Projekts
 Funktionsfähiger, per SSH verwalteter Firmenserver
 Zehn Bash-Skripte zur Verwaltung und Überwachung
@@ -74,6 +75,7 @@ CSV-Dateien für Benutzer und Gruppen
 Technische Dokumentation mit Screenshots
 Testprotokoll (mindestens 16 Tests) und Fehlerprotokoll (mindestens 8 Fehlerfälle)
 Präsentation mit Live-Demo
+
 8. Nutzen für die Farben Müller GmbH
 Ordnung: Alle Firmendaten liegen an einem zentralen Ort mit klarer Struktur.
 Datenschutz: Sensible Daten aus Buchhaltung und Management sind nur für berechtigte Personen zugänglich.
